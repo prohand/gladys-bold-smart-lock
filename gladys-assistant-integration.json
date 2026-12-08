@@ -3,177 +3,401 @@
   "type": "device",
   "name": "Bold Smart Lock",
   "description": {
-    "en": "Bold smart locks: lock, unlock, status, battery",
-    "fr": "Intégration Bold Smart Lock pour Gladys Assistant.",
-    "de": "Bold Smart Lock-Integration für Gladys Assistant.",
-    "es": "Integración de Bold Smart Lock para Gladys Assistant."
+    "en": "Unlock and lock your Bold smart locks, follow their status and battery level.",
+    "fr": "Déverrouillez et verrouillez vos serrures Bold, suivez leur état et leur batterie.",
+    "de": "Bold-Smart-Locks entriegeln und verriegeln, Status und Batteriestand im Blick.",
+    "es": "Desbloquee y bloquee sus cerraduras Bold, siga su estado y su nivel de batería."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-bold-smart-lock:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-bold-smart-lock/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Connect your Bold account",
+        "fr": "Connecter votre compte Bold",
+        "de": "Bold-Konto verbinden",
+        "es": "Conectar su cuenta Bold"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Gladys reaches your locks through the Bold cloud and a Bold Connect. Ask Bold support for an API client ID and client secret (give them the redirect URI shown after a first click on Connect), enter them, save, then click Connect and allow Gladys in the Bold page.",
+        "fr": "Gladys joint vos serrures via le cloud Bold et un Bold Connect. Demandez au support Bold un client ID et un client secret d'API (donnez-leur l'URI de redirection affichée après un premier clic sur Connecter), saisissez-les, enregistrez, puis cliquez sur Connecter et autorisez Gladys sur la page Bold.",
+        "de": "Gladys erreicht Ihre Schlösser über die Bold-Cloud und einen Bold Connect. Fragen Sie den Bold-Support nach einer API-Client-ID und einem Client-Secret (nennen Sie die Weiterleitungs-URI, die nach einem ersten Klick auf Verbinden angezeigt wird), geben Sie sie ein, speichern Sie, klicken Sie dann auf Verbinden und erlauben Sie Gladys auf der Bold-Seite.",
+        "es": "Gladys accede a sus cerraduras a través de la nube de Bold y un Bold Connect. Pida al soporte de Bold un client ID y un client secret de API (deles la URI de redirección mostrada tras un primer clic en Conectar), introdúzcalos, guarde, haga clic en Conectar y autorice a Gladys en la página de Bold."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://knowledgebase.boldsmartlock.com/",
+          "label": {
+            "en": "Bold help center",
+            "fr": "Centre d'aide Bold",
+            "de": "Bold-Hilfecenter",
+            "es": "Centro de ayuda de Bold"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
+      "key": "client_id",
+      "type": "string",
+      "label": { "en": "Client ID", "fr": "Client ID", "de": "Client-ID", "es": "Client ID" },
       "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+        "en": "API client ID provided by Bold.",
+        "fr": "Client ID d'API fourni par Bold.",
+        "de": "Von Bold bereitgestellte API-Client-ID.",
+        "es": "Client ID de API proporcionado por Bold."
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "placeholder": {
+        "en": "e.g. 0a1b2c3d-…",
+        "fr": "ex. 0a1b2c3d-…",
+        "de": "z. B. 0a1b2c3d-…",
+        "es": "p. ej. 0a1b2c3d-…"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "client_secret",
+      "type": "secret",
+      "label": {
+        "en": "Client secret",
+        "fr": "Client secret",
+        "de": "Client-Secret",
+        "es": "Client secret"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "API client secret provided by Bold.",
+        "fr": "Client secret d'API fourni par Bold.",
+        "de": "Von Bold bereitgestelltes API-Client-Secret.",
+        "es": "Client secret de API proporcionado por Bold."
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "bold_account",
+      "type": "oauth2",
+      "label": {
+        "en": "Bold account",
+        "fr": "Compte Bold",
+        "de": "Bold-Konto",
+        "es": "Cuenta Bold"
+      },
+      "description": {
+        "en": "Save the client ID and secret first, then connect the Bold account that owns the locks.",
+        "fr": "Enregistrez d'abord le client ID et le secret, puis connectez le compte Bold des serrures.",
+        "de": "Speichern Sie zuerst Client-ID und Secret, dann verbinden Sie das Bold-Konto der Schlösser.",
+        "es": "Guarde primero el client ID y el secret, luego conecte la cuenta Bold de las cerraduras."
+      }
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the battery and the Bold Connect are read, in seconds (5 minutes minimum).",
+        "fr": "Fréquence de lecture de la batterie et du Bold Connect, en secondes (5 minutes minimum).",
+        "de": "Wie oft Batterie und Bold Connect gelesen werden, in Sekunden (mindestens 5 Minuten).",
+        "es": "Frecuencia de lectura de la batería y del Bold Connect, en segundos (mínimo 5 minutos)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 900,
+      "min": 300,
+      "max": 21600
+    },
+    {
+      "key": "battery_low_threshold",
+      "type": "number",
+      "label": {
+        "en": "Low battery threshold (%)",
+        "fr": "Seuil de batterie faible (%)",
+        "de": "Schwelle für schwache Batterie (%)",
+        "es": "Umbral de batería baja (%)"
+      },
+      "description": {
+        "en": "The \"Low battery\" scene trigger fires when a lock drops below this level.",
+        "fr": "Le déclencheur « Batterie faible » se lance quand une serrure passe sous ce niveau.",
+        "de": "Der Auslöser „Batterie schwach“ startet, wenn ein Schloss unter diesen Wert fällt.",
+        "es": "El disparador «Batería baja» se activa cuando una cerradura baja de este nivel."
+      },
+      "required": false,
+      "default": 20,
+      "min": 5,
+      "max": 50
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the Bold connection",
+        "fr": "Tester la connexion Bold",
+        "de": "Bold-Verbindung testen",
+        "es": "Probar la conexión Bold"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "battery_low",
+      "label": {
+        "en": "Bold lock battery low",
+        "fr": "Batterie faible d'une serrure Bold",
+        "de": "Bold-Schloss: Batterie schwach",
+        "es": "Batería baja de una cerradura Bold"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The battery of a lock dropped below the threshold set in the configuration.",
+        "fr": "La batterie d'une serrure est passée sous le seuil réglé dans la configuration.",
+        "de": "Die Batterie eines Schlosses ist unter die eingestellte Schwelle gefallen.",
+        "es": "La batería de una cerradura bajó del umbral fijado en la configuración."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": { "en": "Lock", "fr": "Serrure", "de": "Schloss", "es": "Cerradura" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "battery_level",
+          "type": "number",
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de batterie (%)",
+            "de": "Batteriestand (%)",
+            "es": "Nivel de batería (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_changed",
+      "label": {
+        "en": "Bold lock reachability changed",
+        "fr": "Joignabilité d'une serrure Bold changée",
+        "de": "Erreichbarkeit eines Bold-Schlosses geändert",
+        "es": "Cambio de accesibilidad de una cerradura Bold"
+      },
+      "description": {
+        "en": "A lock became reachable or unreachable through its Bold Connect.",
+        "fr": "Une serrure est devenue joignable ou injoignable via son Bold Connect.",
+        "de": "Ein Schloss ist über seinen Bold Connect erreichbar oder unerreichbar geworden.",
+        "es": "Una cerradura pasó a estar accesible o inaccesible a través de su Bold Connect."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Lock", "fr": "Serrure", "de": "Schloss", "es": "Cerradura" }
         },
         {
-          "key": "target",
+          "key": "status",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "online",
+              "label": {
+                "en": "Reachable",
+                "fr": "Joignable",
+                "de": "Erreichbar",
+                "es": "Accesible"
+              }
+            },
+            {
+              "value": "offline",
+              "label": {
+                "en": "Unreachable",
+                "fr": "Injoignable",
+                "de": "Nicht erreichbar",
+                "es": "Inaccesible"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "status",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "unlock",
+      "label": {
+        "en": "Unlock a Bold lock",
+        "fr": "Déverrouiller une serrure Bold",
+        "de": "Bold-Schloss entriegeln",
+        "es": "Desbloquear una cerradura Bold"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Opens the lock for the activation time set in the Bold app, then it locks itself.",
+        "fr": "Ouvre la serrure pour la durée réglée dans l'app Bold, puis elle se reverrouille seule.",
+        "de": "Öffnet das Schloss für die in der Bold-App eingestellte Zeit, danach verriegelt es sich.",
+        "es": "Abre la cerradura durante el tiempo fijado en la app Bold y luego se bloquea sola."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": { "en": "Lock", "fr": "Serrure", "de": "Schloss", "es": "Cerradura" },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "unlocked",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Unlocked",
+            "fr": "Déverrouillée",
+            "de": "Entriegelt",
+            "es": "Desbloqueada"
+          }
+        },
+        {
+          "key": "activation_seconds",
+          "type": "number",
+          "label": {
+            "en": "Open for (s)",
+            "fr": "Ouverte pendant (s)",
+            "de": "Offen für (s)",
+            "es": "Abierta durante (s)"
+          }
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "label": { "en": "Error", "fr": "Erreur", "de": "Fehler", "es": "Error" }
+        }
+      ]
+    },
+    {
+      "key": "lock",
+      "label": {
+        "en": "Lock a Bold lock",
+        "fr": "Verrouiller une serrure Bold",
+        "de": "Bold-Schloss verriegeln",
+        "es": "Bloquear una cerradura Bold"
+      },
+      "description": {
+        "en": "Locks the lock again before the end of its activation time.",
+        "fr": "Reverrouille la serrure avant la fin de sa durée d'ouverture.",
+        "de": "Verriegelt das Schloss vor dem Ende seiner Öffnungszeit wieder.",
+        "es": "Vuelve a bloquear la cerradura antes del fin de su tiempo de apertura."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Lock", "fr": "Serrure", "de": "Schloss", "es": "Cerradura" },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "locked",
+          "type": "boolean",
+          "label": { "en": "Locked", "fr": "Verrouillée", "de": "Verriegelt", "es": "Bloqueada" }
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "label": { "en": "Error", "fr": "Erreur", "de": "Fehler", "es": "Error" }
+        }
+      ]
+    },
+    {
+      "key": "refresh_locks",
+      "label": {
+        "en": "Refresh the Bold locks",
+        "fr": "Rafraîchir les serrures Bold",
+        "de": "Bold-Schlösser aktualisieren",
+        "es": "Actualizar las cerraduras Bold"
+      },
+      "description": {
+        "en": "Reads the battery and the Bold Connect of every lock now.",
+        "fr": "Lit maintenant la batterie et le Bold Connect de chaque serrure.",
+        "de": "Liest jetzt Batterie und Bold Connect jedes Schlosses.",
+        "es": "Lee ahora la batería y el Bold Connect de cada cerradura."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "lock_count",
+          "type": "number",
+          "label": {
+            "en": "Number of locks",
+            "fr": "Nombre de serrures",
+            "de": "Anzahl der Schlösser",
+            "es": "Número de cerraduras"
+          }
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "label": { "en": "Error", "fr": "Erreur", "de": "Fehler", "es": "Error" }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "bold_lock",
+      "label": {
+        "en": "Bold lock",
+        "fr": "Serrure Bold",
+        "de": "Bold-Schloss",
+        "es": "Cerradura Bold"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Lock state, battery, Bold Connect and firmware, with Unlock and Lock buttons.",
+        "fr": "État, batterie, Bold Connect et firmware de la serrure, avec boutons d'ouverture.",
+        "de": "Schlosszustand, Batterie, Bold Connect und Firmware, mit Öffnen- und Schließen-Tasten.",
+        "es": "Estado, batería, Bold Connect y firmware de la cerradura, con botones de apertura."
+      },
+      "icon": "lock",
+      "settings": [
+        {
+          "key": "lock",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Lock", "fr": "Serrure", "de": "Schloss", "es": "Cerradura" },
+          "required": true
+        }
+      ],
+      "action_timeout_seconds": 30
     }
   ]
 }
