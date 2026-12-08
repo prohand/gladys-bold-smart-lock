@@ -1,6 +1,6 @@
 {
   "name": "gladys-bold-smart-lock",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Bold Smart Lock integration for Gladys Assistant: unlock, lock, status and battery of Bold smart locks.",
   "type": "module",

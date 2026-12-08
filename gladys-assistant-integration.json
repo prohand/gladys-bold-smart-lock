@@ -8,8 +8,8 @@
     "de": "Bold-Smart-Locks entriegeln und verriegeln, Status und Batteriestand im Blick.",
     "es": "Desbloquee y bloquee sus cerraduras Bold, siga su estado y su nivel de batería."
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/prohand/gladys-bold-smart-lock:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/prohand/gladys-bold-smart-lock:1.1.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-bold-smart-lock/main/cover.png",
   "categories": ["security"],
@@ -45,7 +45,12 @@
     {
       "key": "client_id",
       "type": "string",
-      "label": { "en": "Client ID", "fr": "Client ID", "de": "Client-ID", "es": "Client ID" },
+      "label": {
+        "en": "Client ID",
+        "fr": "Client ID",
+        "de": "Client-ID",
+        "es": "Client ID"
+      },
       "description": {
         "en": "API client ID provided by Bold.",
         "fr": "Client ID d'API fourni par Bold.",
@@ -166,7 +171,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Lock", "fr": "Serrure", "de": "Schloss", "es": "Cerradura" }
+          "label": {
+            "en": "Lock",
+            "fr": "Serrure",
+            "de": "Schloss",
+            "es": "Cerradura"
+          }
         }
       ],
       "variables": [
@@ -201,7 +211,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Lock", "fr": "Serrure", "de": "Schloss", "es": "Cerradura" }
+          "label": {
+            "en": "Lock",
+            "fr": "Serrure",
+            "de": "Schloss",
+            "es": "Cerradura"
+          }
         },
         {
           "key": "status",
@@ -269,7 +284,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Lock", "fr": "Serrure", "de": "Schloss", "es": "Cerradura" },
+          "label": {
+            "en": "Lock",
+            "fr": "Serrure",
+            "de": "Schloss",
+            "es": "Cerradura"
+          },
           "required": true
         }
       ],
@@ -297,7 +317,12 @@
         {
           "key": "error",
           "type": "string",
-          "label": { "en": "Error", "fr": "Erreur", "de": "Fehler", "es": "Error" }
+          "label": {
+            "en": "Error",
+            "fr": "Erreur",
+            "de": "Fehler",
+            "es": "Error"
+          }
         }
       ]
     },
@@ -321,7 +346,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Lock", "fr": "Serrure", "de": "Schloss", "es": "Cerradura" },
+          "label": {
+            "en": "Lock",
+            "fr": "Serrure",
+            "de": "Schloss",
+            "es": "Cerradura"
+          },
           "required": true
         }
       ],
@@ -329,12 +359,22 @@
         {
           "key": "locked",
           "type": "boolean",
-          "label": { "en": "Locked", "fr": "Verrouillée", "de": "Verriegelt", "es": "Bloqueada" }
+          "label": {
+            "en": "Locked",
+            "fr": "Verrouillée",
+            "de": "Verriegelt",
+            "es": "Bloqueada"
+          }
         },
         {
           "key": "error",
           "type": "string",
-          "label": { "en": "Error", "fr": "Erreur", "de": "Fehler", "es": "Error" }
+          "label": {
+            "en": "Error",
+            "fr": "Erreur",
+            "de": "Fehler",
+            "es": "Error"
+          }
         }
       ]
     },
@@ -367,7 +407,12 @@
         {
           "key": "error",
           "type": "string",
-          "label": { "en": "Error", "fr": "Erreur", "de": "Fehler", "es": "Error" }
+          "label": {
+            "en": "Error",
+            "fr": "Erreur",
+            "de": "Fehler",
+            "es": "Error"
+          }
         }
       ]
     }
@@ -393,7 +438,12 @@
           "key": "lock",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Lock", "fr": "Serrure", "de": "Schloss", "es": "Cerradura" },
+          "label": {
+            "en": "Lock",
+            "fr": "Serrure",
+            "de": "Schloss",
+            "es": "Cerradura"
+          },
           "required": true
         }
       ],
