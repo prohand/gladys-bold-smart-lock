@@ -2,7 +2,7 @@
   "name": "gladys-bold-smart-lock",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Bold Smart Lock integration for Gladys Assistant: unlock, lock, status and battery of Bold smart locks.",
   "type": "module",
   "main": "index.js",
   "scripts": {
