@@ -13,11 +13,14 @@ forum post.
 Report it privately through GitHub: open the [Security tab](https://github.com/prohand/gladys-bold-smart-lock/security)
 of this repository, then **Report a vulnerability**.
 
+This integration opens doors: a flaw that lets someone unlock a lock, or read the
+Bold tokens or client secret, is a vulnerability — please report it.
+
 Include, when you can:
 
 - the version of the integration and of Gladys;
 - what an attacker can do, and the steps to reproduce it;
-- the log lines that help (remove tokens, passwords and addresses first).
+- the log lines that help (remove tokens, client secrets and addresses first).
 
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.

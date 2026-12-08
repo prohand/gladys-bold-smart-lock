@@ -7,7 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { DEVICE_BLUEPRINTS, SCENE_TRIGGER_KEYS } from '../src/devices/index.js';
+import { ACTIONS } from '../src/app.js';
+import { SCENE_TRIGGERS } from '../src/service.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
 import { WIDGETS } from '../src/widgets.js';
 import { DEFAULT_CONFIG } from '../src/config.js';
@@ -29,8 +30,11 @@ const allFields = [
   ...(manifest.widgets ?? []).flatMap((widget) => widget.settings ?? []),
 ];
 
-// Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
+// Every scene trigger key the code fires (src/service.js).
+const SCENE_TRIGGER_KEYS = Object.values(SCENE_TRIGGERS);
+
+// The languages of every multi-language text of the manifest.
+const LANGUAGES = ['en', 'fr', 'de', 'es'];
 
 // Manifest fields older Gladys releases reject as unknown, with the first
 // release accepting them. The store validator refuses a manifest whose
@@ -57,14 +61,54 @@ function isAtLeast(version, required) {
   return true;
 }
 
-test('every manifest action has a registered handler', () => {
-  const handled = new Set([
-    ...DEVICE_BLUEPRINTS.flatMap((bp) => Object.keys(bp.actions ?? {})),
-    ...REGISTRY_LEVEL_ACTIONS,
-  ]);
-  for (const action of manifest.actions ?? []) {
-    assert.ok(handled.has(action.key), `manifest action "${action.key}" has no handler`);
+test('every manifest action has a registered handler, and vice versa', () => {
+  const declared = keysOf(manifest.actions);
+  for (const key of declared) {
+    assert.equal(typeof ACTIONS[key], 'function', `manifest action "${key}" has no handler`);
   }
+  for (const key of Object.keys(ACTIONS)) {
+    assert.ok(declared.includes(key), `handler "${key}" is not declared in actions`);
+  }
+});
+
+test('every text of the manifest is written in English, French, German and Spanish', () => {
+  const missing = [];
+  const visit = (node, path) => {
+    if (Array.isArray(node)) {
+      node.forEach((item, i) => visit(item, `${path}[${i}]`));
+      return;
+    }
+    if (node === null || typeof node !== 'object') {
+      return;
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (['label', 'description', 'placeholder'].includes(key)) {
+        assert.equal(typeof value, 'object', `${path}.${key} must be a multi-language object`);
+        for (const lang of LANGUAGES) {
+          if (typeof value[lang] !== 'string' || value[lang].trim() === '') {
+            missing.push(`${path}.${key}.${lang}`);
+          }
+        }
+      } else {
+        visit(value, `${path}.${key}`);
+      }
+    }
+  };
+  visit(manifest, 'manifest');
+  assert.deepEqual(missing, []);
+});
+
+test('the integration declares the cloud transport only', () => {
+  // Bold locks speak Bluetooth: Gladys reaches them through the Bold cloud and
+  // a Bold Connect, never over the home network.
+  assert.deepEqual(manifest.transports, ['cloud']);
+});
+
+test('the Bold account is connected through an oauth2 field', () => {
+  const field = manifest.config_schema.find((f) => f.key === 'bold_account');
+  assert.equal(field?.type, 'oauth2');
+  const secret = manifest.config_schema.find((f) => f.key === 'client_secret');
+  assert.equal(secret?.type, 'secret', 'the client secret is never shown back');
 });
 
 test('declaring catalog categories requires Gladys >= 4.86.0', () => {
@@ -82,7 +126,7 @@ test('declaring catalog categories requires Gladys >= 4.86.0', () => {
 
 test('declaring scene triggers, scene actions or widgets requires Gladys >= 5.1.0', () => {
   const declared = CAPABILITY_FIELDS.filter((field) => manifest[field] !== undefined);
-  assert.ok(declared.length > 0, 'the template demonstrates the capability fields');
+  assert.ok(declared.length > 0, 'the integration declares capability fields');
   assert.ok(
     isAtLeast(minGladysVersion(), CAPABILITY_MIN_GLADYS_VERSION),
     `${declared.join(', ')} requires gladys_version >= 5.1.0, got "${manifest.gladys_version}"`,
@@ -135,7 +179,7 @@ test('config_schema defaults stay consistent with DEFAULT_CONFIG', () => {
 
 test('section fields are purely presentational', () => {
   const sections = manifest.config_schema.filter((f) => f.type === 'section');
-  assert.ok(sections.length > 0, 'the template demonstrates at least one section block');
+  assert.ok(sections.length > 0, 'the configuration opens with a section block');
   for (const section of sections) {
     // A section stores NO value: declaring `required`, `default` or
     // `placeholder` on it rejects the manifest, and its key must never leak
@@ -160,7 +204,7 @@ test('section fields are purely presentational', () => {
 
 test('dynamic selects declare a source and no static options', () => {
   const dynamicSelects = allFields.filter((f) => f.source !== undefined);
-  assert.ok(dynamicSelects.length > 0, 'the template demonstrates a dynamic select');
+  assert.ok(dynamicSelects.length > 0, 'the locks are chosen through dynamic selects');
   for (const field of dynamicSelects) {
     assert.equal(field.source, 'devices', 'the only core-defined source in V1 is "devices"');
     assert.equal(
@@ -196,7 +240,7 @@ test('the catalog description holds 10 to 100 characters per language', () => {
 test('field placeholders are multi-language objects', () => {
   // Like `label` and `description`: a plain string rejects the manifest.
   const withPlaceholder = allFields.filter((f) => f.placeholder !== undefined);
-  assert.ok(withPlaceholder.length > 0, 'the template demonstrates a placeholder');
+  assert.ok(withPlaceholder.length > 0, 'the client ID field has a placeholder');
   for (const field of withPlaceholder) {
     assert.equal(typeof field.placeholder, 'object', `field "${field.key}": placeholder`);
     assert.ok(field.placeholder.en, `field "${field.key}": placeholder needs an English text`);

@@ -31,16 +31,20 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          starts the SDK client, graceful shutdown
+src/app.js                        SDK wiring: every handler, registered before connect()
+src/service.js                    the logic: cloud reads, lock/unlock, OAuth2, scene triggers
+src/bold.js                       Bold cloud client (OAuth2 tokens, locks, remote activation)
+src/devices/index.js              device registry (one type: the lock)
+src/devices/lock.js               lock device payload and external ids
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/messages.js                   user-facing texts (en, fr, de, es)
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+docs/en.md, fr.md, de.md, es.md   user documentation, re-hosted by Gladys (mandatory)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+test/helpers/fakeBold.js          fake Bold cloud passed as `fetch`: the tests never touch the network
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
